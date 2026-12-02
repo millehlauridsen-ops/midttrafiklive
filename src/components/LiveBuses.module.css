@@ -103,8 +103,9 @@
 :global([data-theme="habbo"]) .busMarker:not(.lightRail) .routeNumber {
   top: 11.5px;
   left: 13px;
-  font-family: "Pixelify Sans", "Trebuchet MS", Arial, sans-serif;
+  font-size: 14px;
   font-weight: 700;
+  line-height: 1.1;
 }
 
 :global([data-theme="habbo"]) .busMarker.facingRight:not(.lightRail) .routeNumber {

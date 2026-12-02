@@ -302,6 +302,10 @@
   box-shadow: 0 0 9px var(--accent__primary);
 }
 
+:global(html[data-theme="rave"]) .groupCount {
+  color: #000000;
+}
+
 :global(html[data-theme="pokemon"]) .stopMarker {
   border-color: var(--effect__pokeball-border);
   box-shadow: 0 5px 16px var(--effect__shadow);

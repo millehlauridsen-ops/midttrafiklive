@@ -63,6 +63,17 @@
   color: var(--text__muted);
 }
 
+:global(html[data-theme="habbo"]) .tripStop {
+  line-height: 1.35;
+}
+
+:global(html[data-theme="habbo"]) .tripStop time,
+:global(html[data-theme="habbo"]) .tripHeading strong {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 .backButton:focus-visible {
   outline: 3px solid var(--accent__primary);
   outline-offset: -3px;

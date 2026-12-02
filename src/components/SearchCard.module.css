@@ -120,6 +120,16 @@
   box-shadow: inset 2px 2px 0 var(--effect__highlight);
 }
 
+:global(html[data-theme="habbo"]) .content h3,
+:global(html[data-theme="habbo"]) .lineBadge {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+:global(html[data-theme="habbo"]) .content p {
+  font-size: 12px;
+}
+
 /* Habbo: bus-SVG bruger --icon__color, ikke et farvefilter. */
 :global(html[data-theme="habbo"]) .stopIcon {
   position: relative;

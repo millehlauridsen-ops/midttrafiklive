@@ -61,7 +61,6 @@
 :global(html[data-theme="habbo"]) .navigation a,
 :global(html[data-theme="habbo"]) .menuButton {
   border-right: 1px solid var(--navbar__border);
-  text-shadow: 1px 1px 0 var(--effect__highlight);
 }
 
 :global(html[data-theme="habbo"]) .navigation .active {

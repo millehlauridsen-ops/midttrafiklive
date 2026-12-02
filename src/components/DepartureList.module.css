@@ -82,6 +82,18 @@
   box-shadow: inset 2px 2px 0 var(--effect__highlight);
 }
 
+:global(html[data-theme="habbo"]) .departureDetails {
+  font-size: clamp(14px, 3.8vw, 16px);
+  line-height: 1.35;
+}
+
+:global(html[data-theme="habbo"]) .departureTime,
+:global(html[data-theme="habbo"]) .routeBadge {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
 :global(html[data-theme="pokemon"]) .routeBadge {
   border-radius: 10px;
 }

@@ -18,10 +18,20 @@ export default function TripSchedule({
   }, []);
 
   useEffect(() => {
-    if (loading || tripStops.length === 0) return;
+    if (loading || error || tripStops.length === 0) return;
     const container = listRef.current;
-    const target = selectedStopRef.current;
-    if (!container || !target) return;
+    if (!container) return;
+
+    let target = selectedStopRef.current;
+    if (selectedTrip.scrollToNextStop) {
+      const now = Date.now();
+      const nextStopIndex = tripStops.findIndex(
+        (stop) => Date.parse(stop.scheduled_at) >= now,
+      );
+      target = container.querySelectorAll(`.${styles.tripStop}`)[nextStopIndex];
+    }
+
+    if (!target) return;
     const containerRect = container.getBoundingClientRect();
     const targetRect = target.getBoundingClientRect();
     // Vis det valgte stoppested som første række i den scrollbare liste.
@@ -36,7 +46,7 @@ export default function TripSchedule({
     return () => {
       container.style.paddingBottom = "";
     };
-  }, [loading, tripStops, listRef]);
+  }, [loading, error, tripStops, listRef, selectedTrip.scrollToNextStop]);
 
   return (
     <>

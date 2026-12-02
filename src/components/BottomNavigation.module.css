@@ -169,26 +169,16 @@
   content: "";
 }
 
-/* Ikon med tekst nedenunder */
+/* Centrerede ikoner med uændret navigationshøjde */
 .navigation > a:not(.transitOrb),
 .menuButton {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
   min-width: 0;
   min-height: 64px;
   padding: 10px 6px;
-}
-
-/* Tekst under ikonerne */
-.navigation > a:not(.transitOrb) span,
-.menuButton span {
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
 }
 
 /* Ensartet ikonstørrelse */

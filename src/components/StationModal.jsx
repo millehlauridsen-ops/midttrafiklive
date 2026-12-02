@@ -146,8 +146,6 @@ export default function StationModal({
     setFavorite(isFavorite(selectedStop.stop_id));
   }
 
-  const routeNames = [...new Set(departures.map((d) => d.route_short_name))];
-
   return (
     <>
       <button
@@ -189,11 +187,6 @@ export default function StationModal({
 
             <div className={styles.stopDetails}>
               <h2 id="station-modal-title">{selectedStop.stop_name}</h2>
-              <p>
-                {routeNames.length > 0
-                  ? `Linje ${routeNames.join(" · ")}`
-                  : "Afgange de næste 60 minutter"}
-              </p>
             </div>
           </div>
 

@@ -1,5 +1,5 @@
 import { Route, Routes } from "react-router";
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { useTheme } from "./themes/useTheme.js";
 import HomePage from "./pages/HomePage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
@@ -7,6 +7,8 @@ import FavoritesPage from "./pages/FavoritesPage.jsx";
 import BottomNavigation from "./components/BottomNavigation.jsx";
 import styles from "./App.module.css";
 import MenuModal from "./components/MenuModal.jsx";
+
+const BusGamePage = lazy(() => import("./pages/BusGamePage.jsx"));
 
 export default function App() {
   const [userLocation, setUserLocation] = useState(null);
@@ -58,6 +60,14 @@ export default function App() {
           <Route
             path="/search"
             element={<SearchPage userLocation={userLocation} />}
+          />
+          <Route
+            path="/busgame"
+            element={
+              <Suspense fallback={<p role="status">Indlæser Bus Climb…</p>}>
+                <BusGamePage />
+              </Suspense>
+            }
           />
           <Route path="/favorites" element={<FavoritesPage />} />
         </Routes>

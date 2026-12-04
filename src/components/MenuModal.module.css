@@ -154,9 +154,8 @@
   min-height: 72px;
   padding: 16px;
 
-  border: 1px solid var(--border__default);
-  border-radius: 16px;
-  background: var(--background__app);
+  border: 0;
+  background: transparent;
   cursor: pointer;
 }
 
@@ -177,9 +176,12 @@
   min-height: 72px;
   padding: 16px;
 
-  border: 1px solid var(--border__default);
-  border-radius: 16px;
-  background: var(--background__app);
+  border: 0;
+  background: transparent;
+}
+
+.appearanceEntry + .themeToggle {
+  border-top: 1px solid var(--border__default);
 }
 
 .themeToggle:not(:disabled) {
@@ -228,9 +230,11 @@
 }
 
 /* Tastaturfokus */
-.themeToggle:focus-visible {
+.appearanceEntry:focus-visible,
+.themeToggle:focus-visible,
+.menuItem:focus-visible {
   outline: 2px solid var(--accent__primary);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -265,6 +269,7 @@
   border: 0;
   background: transparent;
   text-align: left;
+  cursor: pointer;
 }
 
 .menuItem + .menuItem {
@@ -319,7 +324,6 @@
 /* Fokus og tilgængelighed */
 
 .closeButton:focus-visible,
-.appearanceEntry:focus-visible,
 .backButton:focus-visible {
   outline: 2px solid var(--accent__primary);
   outline-offset: 2px;
@@ -486,8 +490,6 @@
   box-shadow: 0 -8px 30px var(--effect__shadow-strong);
 }
 
-:global(html[data-theme="pokemon"]) .appearanceEntry,
-:global(html[data-theme="pokemon"]) .themeToggle,
 :global(html[data-theme="pokemon"]) .appearanceOption,
 :global(html[data-theme="pokemon"]) .menuList {
   border-radius: 18px;
@@ -501,8 +503,6 @@
   box-shadow: 0 -8px 0 var(--effect__shadow-strong);
 }
 
-:global(html[data-theme="habbo"]) .appearanceEntry,
-:global(html[data-theme="habbo"]) .themeToggle,
 :global(html[data-theme="habbo"]) .appearanceOption,
 :global(html[data-theme="habbo"]) .menuList {
   border: 3px solid var(--effect__pixel-ink);
@@ -519,6 +519,7 @@
   box-shadow: inset 2px 2px 0 var(--effect__highlight);
 }
 
+:global(html[data-theme="habbo"]) .appearanceEntry + .themeToggle,
 :global(html[data-theme="habbo"]) .menuItem + .menuItem {
   border-top: 2px solid var(--effect__pixel-ink);
 }
@@ -530,8 +531,6 @@
   background: var(--modal__background);
 }
 
-:global(html[data-theme="habbo"]) .appearanceEntry,
-:global(html[data-theme="habbo"]) .themeToggle,
 :global(html[data-theme="habbo"]) .appearanceOption,
 :global(html[data-theme="habbo"]) .menuList {
   background: var(--modal__coming);

@@ -292,3 +292,35 @@
 :global(html[data-theme="habbo"]) .favoriteIcon.favoriteActive::after {
   background: var(--effect__pixel-ink);
 }
+
+.gameFooter {
+  flex-shrink: 0;
+  padding: 8px 3%;
+  border-top: 1px solid var(--border__default);
+}
+
+.gameButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--border__default);
+  border-radius: 12px;
+  background: var(--background__shell);
+  color: var(--text__primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gameButton svg {
+  color: var(--icon__color);
+}
+
+:global(html[data-theme="habbo"]) .gameButton {
+  border-radius: 3px;
+  border-color: var(--effect__pixel-ink);
+}

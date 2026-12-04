@@ -1,0 +1,35 @@
+.departure {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--border__default);
+}
+
+.details {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stopName {
+  overflow: hidden;
+  color: var(--text__primary);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.countdown {
+  color: var(--text__muted);
+  font-size: 12px;
+}
+
+.countdown time {
+  color: var(--text__primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

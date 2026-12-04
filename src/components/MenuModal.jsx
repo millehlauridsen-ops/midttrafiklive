@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import styles from "./MenuModal.module.css";
 import Icon from "./Icon.jsx";
 import { appearanceThemes } from "../themes/appearanceThemes.js";
@@ -35,6 +36,15 @@ function MenuModal({
 }) {
   const [showAppearance, setShowAppearance] = useState(false);
   const closeButtonRef = useRef(null);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  function openGame() {
+    onClose();
+    if (pathname !== "/busgame") {
+      navigate("/busgame", { state: { fromApp: true } });
+    }
+  }
 
   useEffect(() => {
     if (!isOpen) {
@@ -161,41 +171,56 @@ function MenuModal({
           </div>
         ) : (
           <div className={styles.menuContent}>
-            <button
-              type="button"
-              className={styles.appearanceEntry}
-              onClick={() => setShowAppearance(true)}
-            >
-              <span className={styles.menuIcon}>
-                <Icon name="palette" />
-              </span>
-              <span className={styles.menuCopy}>
-                <strong>Tilpas udseende</strong>
-              </span>
-              <span aria-hidden="true">›</span>
-            </button>
+            <div className={styles.menuList}>
+              <button
+                type="button"
+                className={styles.appearanceEntry}
+                onClick={() => setShowAppearance(true)}
+              >
+                <span className={styles.menuIcon}>
+                  <Icon name="palette" />
+                </span>
+                <span className={styles.menuCopy}>
+                  <strong>Tilpas udseende</strong>
+                </span>
+                <span aria-hidden="true">›</span>
+              </button>
 
-            <button
-              type="button"
-              className={styles.themeToggle}
-              role="switch"
-              aria-checked={selectedTheme === "default" && darkMode}
-              aria-label="Mørk tilstand"
-              onClick={onToggleDarkMode}
-              disabled={selectedTheme !== "default"}
-            >
-              <span className={styles.menuIcon}>
-                <Icon name="moon" />
-              </span>
+              <button
+                type="button"
+                className={styles.themeToggle}
+                role="switch"
+                aria-checked={selectedTheme === "default" && darkMode}
+                aria-label="Mørk tilstand"
+                onClick={onToggleDarkMode}
+                disabled={selectedTheme !== "default"}
+              >
+                <span className={styles.menuIcon}>
+                  <Icon name="moon" />
+                </span>
 
-              <span className={styles.menuCopy}>
-                <strong>Mørk tilstand</strong>
-              </span>
+                <span className={styles.menuCopy}>
+                  <strong>Mørk tilstand</strong>
+                </span>
 
-              <span className={styles.themeSwitch} aria-hidden="true">
-                <span />
-              </span>
-            </button>
+                <span className={styles.themeSwitch} aria-hidden="true">
+                  <span />
+                </span>
+              </button>
+            </div>
+
+            <div className={styles.menuList}>
+              <button type="button" className={styles.menuItem} onClick={openGame}>
+                <span className={styles.menuIcon}>
+                  <Icon name="gamepad" />
+                </span>
+                <span className={styles.menuCopy}>
+                  <strong>Bus Climb</strong>
+                  <small>Spil mens du venter</small>
+                </span>
+                <span aria-hidden="true">›</span>
+              </button>
+            </div>
 
             <div className={styles.menuList}>
               {menuItems.map((item) => (

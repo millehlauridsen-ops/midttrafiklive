@@ -1,3 +1,4 @@
+import DepartureRouteBadge from "./DepartureRouteBadge.jsx";
 import styles from "./DepartureList.module.css";
 
 export default function DepartureList({ departures, loading, error, onSelectTrip }) {
@@ -17,13 +18,7 @@ export default function DepartureList({ departures, loading, error, onSelectTrip
       className={styles.departureRow}
       onClick={() => onSelectTrip(departure)}
     >
-      <span className={`${styles.routeBadge} ${
-        /^\d{3}$/.test(departure.route_short_name)
-          ? styles.routeBadgeBlue
-          : styles.routeBadgeYellow
-      }`}>
-        {departure.route_short_name}
-      </span>
+      <DepartureRouteBadge route={departure.route_short_name} />
       <span className={styles.departureDetails}>
         mod {departure.destination}
       </span>

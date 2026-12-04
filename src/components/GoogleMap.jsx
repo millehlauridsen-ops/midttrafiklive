@@ -10,7 +10,7 @@ import styles from "./GoogleMap.module.css";
 import busIcon from "../assets/busvektor.svg";
 import locateIcon from "../assets/locate.svg";
 import { getMapStyles } from "../themes/mapStyles.js";
-import { useLocation } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { getStopById } from "../services/stops.js";
 import { getTripSchedule } from "../services/tripSchedule.js";
 
@@ -81,7 +81,13 @@ export default function GoogleMap({ userLocation, onGroupsChange }) {
   }, []);
   const [error, setError] = useState("");
   const [shareError, setShareError] = useState("");
-  const [selectedStop, setSelectedStop] = useState(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const returningFromGame = location.state?.busClimbReturn === true;
+  const requestedStop = location.state?.selectedStop;
+  const [selectedStop, setSelectedStop] = useState(() =>
+    returningFromGame ? requestedStop : null,
+  );
   const [selectedTrip, setSelectedTrip] = useState(null);
   const busSelectionRequestRef = useRef(0);
   const [shareOpen, setShareOpen] = useState(false);
@@ -91,13 +97,10 @@ export default function GoogleMap({ userLocation, onGroupsChange }) {
   const [busRefreshVersion, setBusRefreshVersion] = useState(0);
   const showAllStopsRef = useRef(true);
 
-  // Brug useLocation til at få adgang til den valgte stoppested fra SearchPage
-  const location = useLocation();
-  const requestedStop = location.state?.selectedStop;
   const [mapReady, setMapReady] = useState(false);
 
   useEffect(() => {
-    if (!mapReady) return;
+    if (!mapReady || returningFromGame) return;
 
     const params = new URLSearchParams(location.search);
 
@@ -169,7 +172,7 @@ export default function GoogleMap({ userLocation, onGroupsChange }) {
     return () => {
       cancelled = true;
     };
-  }, [mapReady, location.search]);
+  }, [mapReady, location.search, returningFromGame]);
 
   // Lyt til ændringer i favoritstoppesteder og opdater kortet derefter.
   useEffect(() => {
@@ -726,6 +729,12 @@ export default function GoogleMap({ userLocation, onGroupsChange }) {
             busSelectionRequestRef.current += 1;
             setSelectedTrip(null);
             setSelectedStop(null);
+            if (returningFromGame && requestedStop) {
+              navigate({ pathname: location.pathname, search: location.search, hash: location.hash }, {
+                replace: true,
+                state: { ...location.state, selectedStop: null },
+              });
+            }
           }}
         />
       )}

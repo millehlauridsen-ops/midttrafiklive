@@ -11,6 +11,15 @@ const AXLES = [-34, 34];
 const CENTRE_OF_MASS_DROP = 10;
 const SUSPENSION_ANCHOR_Y = 29;
 const DRIVE_TORQUE_LIMIT = 0.108;
+const DISTRICTS = ["villas", "blocks", "city", "industry", "park"];
+
+function sceneryRandom(seed, index) {
+  let state = (seed ^ Math.imul(index + 1, 0x9e3779b1)) >>> 0;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+}
 
 export const BUS_CLIMB_PALETTE = {
   sky: 0xdce9ec,
@@ -24,7 +33,9 @@ export const BUS_CLIMB_PALETTE = {
   shelterGlass: 0xb7ccc5,
   villaWalls: [0xd9c8b2, 0xd8d7c5, 0xbbc5af],
   villaRoofs: [0x966b5d, 0x66786a, 0x777e70],
-  towerWalls: [0x8a9f95, 0xb6b8aa, 0xa2b4ab],
+  towerWalls: [0x8a9f95, 0xb6b8aa, 0xa2b4ab, 0x9ca8b0],
+  brickWalls: [0xa87968, 0xb38a70, 0xc3ac91],
+  factoryWalls: [0x9ba09a, 0xaf9e89],
   buildingGlass: 0x667f78,
   hotel: 0xc3b09a,
   hotelTrim: 0x897462,
@@ -76,6 +87,8 @@ export default class BusClimbScene extends Phaser.Scene {
     this.distance = 0;
     this.crashed = false;
     this.chunks = new Map();
+    // Each run gets a new streetscape. Rebuilt chunks retain their original scenery.
+    this.scenerySeed = Math.floor(Math.random() * 0x100000000);
     this.lookX = 0;
     this.lookY = GROUND;
     this.cameras.main.setBackgroundColor(this.palette.sky);
@@ -287,84 +300,158 @@ export default class BusClimbScene extends Phaser.Scene {
   drawScenery(art, start) {
     const p = this.palette;
     const index = start / CHUNK;
-    const district = (index % 8 + 8) % 8;
+    const random = sceneryRandom(this.scenerySeed, index);
+    const between = (min, max) => min + Math.floor(random() * (max - min + 1));
+    const pick = (items) => items[between(0, items.length - 1)];
+    const section = Math.floor((index + between(0, 1)) / 3);
+    const sectionRandom = sceneryRandom(this.scenerySeed ^ 0x4ea2c95d, section);
+    const district = index < 2 ? "villas" : index < 4 ? "city"
+      : DISTRICTS[Math.floor(sectionRandom() * DISTRICTS.length)];
 
-    if (district < 2) {
-      this.drawVilla(art, start + 149, 0);
-      this.drawVilla(art, start + 317, 1);
-      this.drawVilla(art, start + 422, 2);
-    } else if (district < 5) {
-      this.drawTower(art, start + 50, 37, 89, p.towerWalls[0]);
-      this.drawTower(art, start + 320, 52, 124, p.towerWalls[1]);
-      this.drawTower(art, start + 390, 40, 76, p.towerWalls[2]);
-      if (district === 2) {
-        this.drawMuseum(art, start + 171);
-      } else {
-        this.drawHotel(art, start + (district === 3 ? 208 : 165));
-      }
+    switch (district) {
+      case "villas":
+        this.drawVilla(art, start + between(125, 153), between(0, 2), between(40, 58));
+        this.drawVilla(art, start + between(289, 325), between(0, 2), between(43, 61));
+        if (random() < 0.7) {
+          this.drawVilla(art, start + between(399, 425), between(0, 2), between(39, 57));
+        }
+        break;
+
+      case "blocks":
+        for (const offset of [105, 235, 375]) {
+          this.drawBlock(art, start + offset + between(-17, 17), between(56, 88),
+            between(52, 83), pick(p.brickWalls));
+        }
+        break;
+
+      case "city":
+        for (const offset of [58, 310, 409]) {
+          this.drawTower(art, start + offset + between(-10, 10), between(34, 59),
+            between(66, 144), pick(p.towerWalls), random() > 0.5);
+        }
+        if (index === 2) {
+          this.drawMuseum(art, start + 171);
+        } else if (index === 3 || random() < 0.3) {
+          this.drawHotel(art, start + between(160, 202), between(59, 76), between(91, 124));
+        } else {
+          this.drawBlock(art, start + between(153, 213), between(58, 96),
+            between(50, 80), pick(p.brickWalls));
+        }
+        break;
+
+      case "industry":
+        this.drawWarehouse(art, start + between(111, 155), between(108, 136), pick(p.factoryWalls));
+        this.drawWarehouse(art, start + between(318, 376), between(84, 125), pick(p.factoryWalls));
+        break;
+
+      case "park":
+        for (const offset of [68, 98, 167, 292, 342, 397]) {
+          if (random() < 0.8) {
+            this.drawTree(art, start + offset + between(-9, 9), between(23, 49));
+          }
+        }
+        break;
     }
 
-    if (district === 0 || district === 5) {
-      const x = start + 224;
-      const y = surface(x);
-      art.fillStyle(p.shelter).fillRect(x - 15, y - 25, 30, 25);
-      art.fillStyle(p.shelterGlass).fillRect(x - 13, y - 22, 26, 19);
-      art.fillStyle(p.shelter).fillRect(x + 2, y - 22, 1.5, 19)
-        .fillRect(x - 17, y - 27, 34, 3)
-        .fillRect(x + 23, y - 31, 1.5, 31);
-      art.fillStyle(p.shelterGlass).fillRect(x + 21, y - 32, 6, 8);
-    }
-
-    if (district < 5 && district !== 1) return;
-    for (const [offset, height] of [[62, 38], [88, 27], [257, 33]]) {
-      const x = start + offset;
-      const y = surface(x);
-      art.fillStyle(p.trunk).fillRect(x - 1, y - height * 0.58, 2, height * 0.58);
-      art.fillStyle(p.foliage).fillPoints([
-        { x, y: y - height },
-        { x: x + height * 0.22, y: y - height * 0.66 },
-        { x: x + height * 0.27, y: y - height * 0.4 },
-        { x: x - height * 0.27, y: y - height * 0.4 },
-        { x: x - height * 0.22, y: y - height * 0.66 },
-      ], true);
+    if (index === 0 || (district === "park" && random() < 0.5)) {
+      this.drawShelter(art, start + between(213, 221));
     }
   }
 
-  drawVilla(art, x, variant) {
+  drawShelter(art, x) {
     const p = this.palette;
     const y = surface(x);
-    const width = 46 + variant * 5;
+    art.fillStyle(p.shelter).fillRect(x - 15, y - 25, 30, 25);
+    art.fillStyle(p.shelterGlass).fillRect(x - 13, y - 22, 26, 19);
+    art.fillStyle(p.shelter).fillRect(x + 2, y - 22, 1.5, 19)
+      .fillRect(x - 17, y - 27, 34, 3)
+      .fillRect(x + 23, y - 31, 1.5, 31);
+    art.fillStyle(p.shelterGlass).fillRect(x + 21, y - 32, 6, 8);
+  }
+
+  drawTree(art, x, height) {
+    const p = this.palette;
+    const y = surface(x);
+    art.fillStyle(p.trunk).fillRect(x - 1, y - height * 0.58, 2, height * 0.58);
+    art.fillStyle(p.foliage).fillPoints([
+      { x, y: y - height },
+      { x: x + height * 0.22, y: y - height * 0.66 },
+      { x: x + height * 0.27, y: y - height * 0.4 },
+      { x: x - height * 0.27, y: y - height * 0.4 },
+      { x: x - height * 0.22, y: y - height * 0.66 },
+    ], true);
+  }
+
+  drawVilla(art, x, variant, width) {
+    const p = this.palette;
+    const y = surface(x);
     const roof = y - 28 - variant * 2;
     const left = x - width / 2;
     art.fillStyle(p.villaWalls[variant]).fillRect(left, roof, width, y - roof + 32);
-    art.fillStyle(p.villaRoofs[variant])
-      .fillRect(x + width * 0.22, roof - 17, 5, 16)
-      .fillTriangle(left - 4, roof + 2, x - variant * 3, roof - 17, left + width + 4, roof + 2);
+    art.fillStyle(p.villaRoofs[variant]);
+    if (variant === 2) {
+      art.fillRect(left - 3, roof - 4, width + 6, 6);
+    } else {
+      art.fillRect(x + width * 0.22, roof - 17, 5, 16)
+        .fillTriangle(left - 4, roof + 2, x - variant * 10, roof - 17, left + width + 4, roof + 2);
+    }
     art.fillStyle(p.buildingGlass)
       .fillRect(left + 7, roof + 9, 10, 9)
       .fillRect(left + width - 18, roof + 9, 11, 9)
       .fillRect(x - 3, roof + 12, 6, y - roof + 12);
   }
 
-  drawTower(art, x, width, height, facade) {
+  drawTower(art, x, width, height, facade, glassBands = false) {
     const y = surface(x);
     const left = x - width / 2;
     const top = y - height;
     art.fillStyle(facade).fillRect(left, top, width, height + 40);
     art.fillStyle(this.palette.buildingGlass, 0.7);
     for (let row = top + 10; row < y - 7; row += 11) {
-      for (let column = left + 6; column < left + width - 8; column += 10) {
-        art.fillRect(column, row, 5, 5);
+      if (glassBands) {
+        art.fillRect(left + 5, row, width - 10, 4);
+      } else {
+        for (let column = left + 6; column < left + width - 8; column += 10) {
+          art.fillRect(column, row, 5, 5);
+        }
       }
     }
   }
 
-  drawHotel(art, x) {
+  drawBlock(art, x, width, height, facade) {
     const p = this.palette;
     const y = surface(x);
-    this.drawTower(art, x, 66, 104, p.hotel);
+    this.drawTower(art, x, width, height, facade);
     art.fillStyle(p.hotelTrim)
-      .fillRect(x - 23, y - 111, 46, 7)
+      .fillRect(x - width / 2 - 2, y - height - 4, width + 4, 5)
+      .fillRect(x - width / 2, y - 19, width, 3);
+    art.fillStyle(p.shelterGlass)
+      .fillRect(x - width / 2 + 5, y - 14, width - 10, 12);
+    art.fillStyle(facade).fillRect(x - 1, y - 14, 2, 12);
+  }
+
+  drawWarehouse(art, x, width, facade) {
+    const p = this.palette;
+    const y = surface(x);
+    const left = x - width / 2;
+    const roof = y - 33;
+    art.fillStyle(facade).fillRect(left, roof, width, 76);
+    art.fillStyle(p.hotelTrim);
+    for (let i = 0; i < 3; i++) {
+      const bay = left + i * width / 3;
+      art.fillTriangle(bay, roof, bay + width / 3, roof - 12, bay + width / 3, roof);
+    }
+    art.fillStyle(p.buildingGlass)
+      .fillRect(left + 8, roof + 9, width - 16, 5)
+      .fillRect(x - 10, y - 16, 20, 20);
+  }
+
+  drawHotel(art, x, width, height) {
+    const p = this.palette;
+    const y = surface(x);
+    this.drawTower(art, x, width, height, p.hotel);
+    art.fillStyle(p.hotelTrim)
+      .fillRect(x - width * 0.35, y - height - 7, width * 0.7, 7)
       .fillRect(x - 25, y - 25, 50, 4)
       .fillRect(x - 16, y - 21, 32, 23);
     art.fillStyle(p.shelterGlass).fillRect(x - 4, y - 19, 8, 21);

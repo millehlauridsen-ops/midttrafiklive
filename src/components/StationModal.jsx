@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { getUpcomingDepartures } from "../services/departures.js";
+import { useLocation, useNavigate } from "react-router";
+import Icon from "./Icon.jsx";
+import { DEPARTURE_REFRESH_MS, getUpcomingDepartures } from "../services/departures.js";
 import { getTripSchedule } from "../services/tripSchedule.js";
 import busIcon from "../assets/busvektor.svg";
 import favoriteIcon from "../assets/star.svg";
@@ -23,6 +25,8 @@ export default function StationModal({
   onClose,
 }) {
   const tripListRef = useRef(null);
+  const location = useLocation();
+  const navigate = useNavigate();
   const [favorite, setFavorite] = useState(() =>
     isFavorite(selectedStop.stop_id),
   );
@@ -76,7 +80,7 @@ export default function StationModal({
     }
 
     loadDepartures();
-    const interval = setInterval(loadDepartures, 30000);
+    const interval = setInterval(loadDepartures, DEPARTURE_REFRESH_MS);
 
     return () => {
       cancelled = true;
@@ -135,6 +139,22 @@ export default function StationModal({
       cancelled = true;
     };
   }, [selectedTrip, selectedStop]);
+
+  function openGame() {
+    const { pathname, search, hash, state } = location;
+    // Keep the selected stop on the previous history entry for both back buttons.
+    navigate({ pathname, search, hash }, {
+      replace: true,
+      state: { ...state, selectedStop, busClimbReturn: true },
+    });
+    navigate("/busgame", {
+      state: {
+        fromApp: true,
+        stop: { stop_id: selectedStop.stop_id, stop_name: selectedStop.stop_name },
+        departures,
+      },
+    });
+  }
 
   function handleFavoriteClick() {
     if (favorite) {
@@ -236,6 +256,14 @@ export default function StationModal({
             />
           )}
         </div>
+        {!selectedTrip && (
+          <footer className={styles.gameFooter}>
+            <button type="button" className={styles.gameButton} onClick={openGame}>
+              <Icon name="gamepad" size={20} />
+              Spil mens du venter
+            </button>
+          </footer>
+        )}
       </section>
     </>
   );

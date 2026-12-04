@@ -8,6 +8,9 @@ const GROUND = 420;
 const FLOOR = 1250;
 const WHEEL_RADIUS = 12;
 const AXLES = [-34, 34];
+const CENTRE_OF_MASS_DROP = 10;
+const SUSPENSION_ANCHOR_Y = 29;
+const DRIVE_TORQUE_LIMIT = 0.108;
 
 export const BUS_CLIMB_PALETTE = {
   sky: 0xbce7fa,
@@ -72,6 +75,10 @@ export default class BusClimbScene extends Phaser.Scene {
       frictionAir: 0.009,
     });
     Body.setPosition(this.bus, { x: 0, y: GROUND - 50 });
+    Body.setMass(this.bus, this.bus.mass * 1.1);
+    // setMass already scales inertia. Add a modest increase for the heavier chassis.
+    Body.setInertia(this.bus, this.bus.inertia * 1.18);
+    Body.setCentre(this.bus, { x: 0, y: CENTRE_OF_MASS_DROP }, true);
     this.matter.world.add(this.bus);
     this.busArt = this.drawBus().setDepth(2);
     this.wheels = AXLES.map((x) => {
@@ -165,7 +172,7 @@ export default class BusClimbScene extends Phaser.Scene {
     const targetSpeed = forward ? 1.18 : -0.85;
     for (const { body, x } of this.wheels) {
       // The spring is soft along suspension travel and stiff along the axle guide.
-      const offset = Vector.rotate({ x, y: 29 }, this.bus.angle);
+      const offset = Vector.rotate({ x, y: SUSPENSION_ANCHOR_Y - CENTRE_OF_MASS_DROP }, this.bus.angle);
       const anchor = Vector.add(this.bus.position, offset);
       const error = Vector.rotate(Vector.sub(body.position, anchor), -this.bus.angle);
       const rotationVelocity = Vector.mult(Vector.perp(offset), this.bus.angularVelocity);
@@ -179,7 +186,11 @@ export default class BusClimbScene extends Phaser.Scene {
       Body.applyForce(this.bus, anchor, Vector.neg(force));
 
       if (forward !== reverse) {
-        const torque = Phaser.Math.Clamp((targetSpeed - body.angularVelocity) * 0.36, -0.12, 0.12);
+        const torque = Phaser.Math.Clamp(
+          (targetSpeed - body.angularVelocity) * 0.38,
+          -DRIVE_TORQUE_LIMIT,
+          DRIVE_TORQUE_LIMIT,
+        );
         body.torque += torque;
         this.bus.torque -= torque * 0.65;
       }
@@ -213,19 +224,22 @@ export default class BusClimbScene extends Phaser.Scene {
     this.frameHeight = height;
     const zoom = Math.min(width / 410, height / 290, 1.55);
     const ease = 1 - Math.exp(-delta / 145);
-    this.lookX += (this.bus.position.x - this.lookX) * ease;
-    this.lookY += (this.bus.position.y - this.lookY) * ease;
+    // Matter rotates about the lowered centre of mass. Draw from the original chassis centre.
+    const chassisOffset = Vector.rotate({ x: 0, y: -CENTRE_OF_MASS_DROP }, this.bus.angle);
+    const chassisPosition = Vector.add(this.bus.position, chassisOffset);
+    this.lookX += (chassisPosition.x - this.lookX) * ease;
+    this.lookY += (chassisPosition.y - this.lookY) * ease;
     const camera = this.cameras.main;
     camera.setZoom(zoom);
     camera.centerOn(this.lookX + width * 0.14 / zoom, this.lookY - height * 0.12 / zoom);
     this.syncTerrain(this.bus.position.x, width / zoom);
 
     this.drawBackdrop(width / zoom, height / zoom);
-    this.busArt.setPosition(this.bus.position.x, this.bus.position.y).setRotation(this.bus.angle);
+    this.busArt.setPosition(chassisPosition.x, chassisPosition.y).setRotation(this.bus.angle);
     this.struts.clear().lineStyle(5, this.palette.tyre);
     for (const { body, art, x } of this.wheels) {
       art.setPosition(body.position.x, body.position.y).setRotation(body.angle);
-      const anchor = Vector.add(this.bus.position, Vector.rotate({ x, y: 12 }, this.bus.angle));
+      const anchor = Vector.add(chassisPosition, Vector.rotate({ x, y: 12 }, this.bus.angle));
       this.struts.lineBetween(anchor.x, anchor.y, body.position.x, body.position.y);
     }
   }

@@ -88,7 +88,7 @@ export default function BusClimbGame() {
           fps: { target: 60 },
           physics: {
             default: "matter",
-            matter: { autoUpdate: false, gravity: { x: 0, y: 1.15 }, positionIterations: 8 },
+            matter: { autoUpdate: false, gravity: { x: 0, y: 0.9775 }, positionIterations: 8 },
           },
         });
         game.canvas?.setAttribute("aria-hidden", "true");

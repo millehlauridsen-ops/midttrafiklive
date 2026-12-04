@@ -1,0 +1,142 @@
+.game {
+  --ink: #203844;
+  --panel: #f8fcf0;
+  --yellow: #ffd44e;
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #bce7fa;
+  color: var(--ink);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas canvas {
+  display: block;
+}
+
+.hud {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(14px, env(safe-area-inset-top)) 14px 0;
+  pointer-events: none;
+}
+
+.hud h1 {
+  margin: 0;
+  font-size: clamp(24px, 7vw, 36px);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.stats {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #20384426;
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.stats dt {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.stats dd {
+  margin: 2px 0 0;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px max(14px, env(safe-area-inset-right)) 17px max(14px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.controls button,
+.result button {
+  border: 2px solid var(--ink);
+  border-radius: 15px;
+  box-shadow: 0 4px var(--ink);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.controls button {
+  width: min(42%, 162px);
+  min-height: 64px;
+  background: var(--panel);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.controls .forward,
+.result button {
+  background: var(--yellow);
+}
+
+.controls button[data-held="true"],
+.result button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px var(--ink);
+}
+
+.controls button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.overlay {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #20384475;
+  padding: 12px;
+}
+
+.result {
+  padding: 20px 24px;
+  border-radius: 18px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.result h2,
+.result p {
+  margin: 0 0 10px;
+}
+
+.result button {
+  min-height: 48px;
+  padding: 0 20px;
+}
+
+.error {
+  position: absolute;
+  inset: 45% 12px auto;
+  text-align: center;
+}

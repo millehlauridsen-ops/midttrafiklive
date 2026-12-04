@@ -1,10 +1,11 @@
 // Farverne kommer fra det aktive CSS-tema.
 // Vi ændrer kun kortets farver og synlighed, ikke vejenes bredder.
 export function getMapStyles() {
-  const styles = getComputedStyle(document.documentElement);
+  const root = document.documentElement;
+  const styles = getComputedStyle(root);
   const color = (name) => styles.getPropertyValue(name).trim();
 
-  return [
+  const mapStyles = [
     { elementType: "geometry", stylers: [{ color: color("--map__base") }] },
 
     // Landskab, bygninger og grønne områder
@@ -29,4 +30,10 @@ export function getMapStyles() {
     { featureType: "water", elementType: "geometry", stylers: [{ color: color("--map__water") }] },
     { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: color("--map__label") }] },
   ];
+
+  if (root.dataset.theme === "rave") {
+    mapStyles.push({ elementType: "labels.text.stroke", stylers: [{ visibility: "off" }] });
+  }
+
+  return mapStyles;
 }

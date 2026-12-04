@@ -13,22 +13,43 @@ const SUSPENSION_ANCHOR_Y = 29;
 const DRIVE_TORQUE_LIMIT = 0.108;
 
 export const BUS_CLIMB_PALETTE = {
-  sky: 0xbce7fa,
-  cloud: 0xf3fbff,
-  farHills: 0x9bd6c3,
-  nearHills: 0x80c499,
-  grass: 0x4e9348,
-  grassEdge: 0x79b951,
-  soil: 0xaf754c,
-  deepSoil: 0x895639,
-  body: 0xffce32,
-  skirt: 0xe9a51e,
-  window: 0x203f50,
-  reflection: 0x4b7080,
-  tyre: 0x23313b,
-  hub: 0xd0dce0,
-  headlight: 0xfff0ac,
-  tailLight: 0xc13e3c,
+  sky: 0xdce9ec,
+  cloud: 0xf1f6f5,
+  farHills: 0xc7e1d3,
+  midHills: 0xa5ccaf,
+  nearHills: 0x82b597,
+  foliage: 0x4f8966,
+  trunk: 0x586f64,
+  shelter: 0x536e62,
+  shelterGlass: 0xb7ccc5,
+  villaWalls: [0xd9c8b2, 0xd8d7c5, 0xbbc5af],
+  villaRoofs: [0x966b5d, 0x66786a, 0x777e70],
+  towerWalls: [0x8a9f95, 0xb6b8aa, 0xa2b4ab],
+  buildingGlass: 0x667f78,
+  hotel: 0xc3b09a,
+  hotelTrim: 0x897462,
+  museumBrick: 0xa37161,
+  museumBrickShade: 0x8d6054,
+  museumRing: [
+    0x8a87b4, 0xa180ab, 0xbc7c95, 0xc68477, 0xd19c68, 0xd6b76e,
+    0xb1bb73, 0x8eb184, 0x77ac9d, 0x78a9b5, 0x819dbb, 0x888bb8,
+  ],
+  grass: 0x5c8b54,
+  grassEdge: 0x89b36b,
+  soil: 0xac9277,
+  subsoil: 0x9b8067,
+  deepSoil: 0x846b58,
+  strata: 0xd5bba0,
+  body: 0xf3cb43,
+  skirt: 0xd7ac2c,
+  outline: 0x353d39,
+  window: 0x344c50,
+  door: 0x8d772e,
+  tyre: 0x26302e,
+  rim: 0x8c9a95,
+  hub: 0xc5ccc6,
+  headlight: 0xf4f1d8,
+  tailLight: 0xa6463e,
 };
 
 function surface(x) {
@@ -152,17 +173,7 @@ export default class BusClimbScene extends Phaser.Scene {
     }
     this.matter.world.add(bodies);
     const art = this.add.graphics().setDepth(-1);
-    art.fillStyle(this.palette.soil).fillPoints([
-      ...points, { x: start + CHUNK, y: FLOOR }, { x: start, y: FLOOR },
-    ], true);
-    art.fillStyle(this.palette.deepSoil).fillPoints([
-      ...points.map(({ x, y }) => ({ x, y: y + 105 })),
-      { x: start + CHUNK, y: FLOOR }, { x: start, y: FLOOR },
-    ], true);
-    art.fillStyle(this.palette.grass).fillPoints([
-      ...points, ...points.slice().reverse().map(({ x, y }) => ({ x, y: y + 13 })),
-    ], true);
-    art.lineStyle(3, this.palette.grassEdge).strokePoints(points);
+    this.drawTerrain(art, points, start);
     return { art, bodies };
   }
 
@@ -244,27 +255,168 @@ export default class BusClimbScene extends Phaser.Scene {
     }
   }
 
+  drawTerrain(art, points, start) {
+    const p = this.palette;
+    this.drawScenery(art, start);
+    const floor = [
+      { x: start + CHUNK, y: FLOOR },
+      { x: start, y: FLOOR },
+    ];
+    const subsoil = points.map(({ x, y }) => ({
+      x, y: y + 67 + Math.sin(x / 68) * 7 + Math.sin(x / 31) * 3,
+    }));
+    const bedrock = points.map(({ x, y }) => ({
+      x, y: y + 161 + Math.sin(x / 102) * 13 + Math.cos(x / 49) * 6,
+    }));
+    art.fillStyle(p.deepSoil).fillPoints([...bedrock, ...floor], true);
+    art.fillStyle(p.subsoil).fillPoints([...subsoil, ...bedrock.slice().reverse()], true);
+    art.fillStyle(p.soil).fillPoints([...points, ...subsoil.slice().reverse()], true);
+    art.fillStyle(p.grass).fillPoints([
+      ...points, ...points.slice().reverse().map(({ x, y }) => ({ x, y: y + 8 })),
+    ], true);
+    art.lineStyle(2, p.grassEdge).strokePoints(points);
+
+    art.fillStyle(p.strata, 0.3);
+    for (let offset = 13; offset < CHUNK; offset += 24) {
+      const x = start + offset + Math.sin((start + offset) * 0.61) * 7;
+      const y = surface(x) + 18 + (Math.sin(x * 0.83) + 1) * 21;
+      art.fillEllipse(x, y, 4 + (Math.cos(x * 0.49) + 1) * 3, 1.5);
+    }
+  }
+
+  drawScenery(art, start) {
+    const p = this.palette;
+    const index = start / CHUNK;
+    const district = (index % 8 + 8) % 8;
+
+    if (district < 2) {
+      this.drawVilla(art, start + 149, 0);
+      this.drawVilla(art, start + 317, 1);
+      this.drawVilla(art, start + 422, 2);
+    } else if (district < 5) {
+      this.drawTower(art, start + 50, 37, 89, p.towerWalls[0]);
+      this.drawTower(art, start + 320, 52, 124, p.towerWalls[1]);
+      this.drawTower(art, start + 390, 40, 76, p.towerWalls[2]);
+      if (district === 2) {
+        this.drawMuseum(art, start + 171);
+      } else {
+        this.drawHotel(art, start + (district === 3 ? 208 : 165));
+      }
+    }
+
+    if (district === 0 || district === 5) {
+      const x = start + 224;
+      const y = surface(x);
+      art.fillStyle(p.shelter).fillRect(x - 15, y - 25, 30, 25);
+      art.fillStyle(p.shelterGlass).fillRect(x - 13, y - 22, 26, 19);
+      art.fillStyle(p.shelter).fillRect(x + 2, y - 22, 1.5, 19)
+        .fillRect(x - 17, y - 27, 34, 3)
+        .fillRect(x + 23, y - 31, 1.5, 31);
+      art.fillStyle(p.shelterGlass).fillRect(x + 21, y - 32, 6, 8);
+    }
+
+    if (district < 5 && district !== 1) return;
+    for (const [offset, height] of [[62, 38], [88, 27], [257, 33]]) {
+      const x = start + offset;
+      const y = surface(x);
+      art.fillStyle(p.trunk).fillRect(x - 1, y - height * 0.58, 2, height * 0.58);
+      art.fillStyle(p.foliage).fillPoints([
+        { x, y: y - height },
+        { x: x + height * 0.22, y: y - height * 0.66 },
+        { x: x + height * 0.27, y: y - height * 0.4 },
+        { x: x - height * 0.27, y: y - height * 0.4 },
+        { x: x - height * 0.22, y: y - height * 0.66 },
+      ], true);
+    }
+  }
+
+  drawVilla(art, x, variant) {
+    const p = this.palette;
+    const y = surface(x);
+    const width = 46 + variant * 5;
+    const roof = y - 28 - variant * 2;
+    const left = x - width / 2;
+    art.fillStyle(p.villaWalls[variant]).fillRect(left, roof, width, y - roof + 32);
+    art.fillStyle(p.villaRoofs[variant])
+      .fillRect(x + width * 0.22, roof - 17, 5, 16)
+      .fillTriangle(left - 4, roof + 2, x - variant * 3, roof - 17, left + width + 4, roof + 2);
+    art.fillStyle(p.buildingGlass)
+      .fillRect(left + 7, roof + 9, 10, 9)
+      .fillRect(left + width - 18, roof + 9, 11, 9)
+      .fillRect(x - 3, roof + 12, 6, y - roof + 12);
+  }
+
+  drawTower(art, x, width, height, facade) {
+    const y = surface(x);
+    const left = x - width / 2;
+    const top = y - height;
+    art.fillStyle(facade).fillRect(left, top, width, height + 40);
+    art.fillStyle(this.palette.buildingGlass, 0.7);
+    for (let row = top + 10; row < y - 7; row += 11) {
+      for (let column = left + 6; column < left + width - 8; column += 10) {
+        art.fillRect(column, row, 5, 5);
+      }
+    }
+  }
+
+  drawHotel(art, x) {
+    const p = this.palette;
+    const y = surface(x);
+    this.drawTower(art, x, 66, 104, p.hotel);
+    art.fillStyle(p.hotelTrim)
+      .fillRect(x - 23, y - 111, 46, 7)
+      .fillRect(x - 25, y - 25, 50, 4)
+      .fillRect(x - 16, y - 21, 32, 23);
+    art.fillStyle(p.shelterGlass).fillRect(x - 4, y - 19, 8, 21);
+  }
+
+  drawMuseum(art, x) {
+    const p = this.palette;
+    const roof = surface(x) - 65;
+    art.fillStyle(p.museumBrick).fillRect(x - 47, roof, 94, 105);
+    art.fillStyle(p.museumBrickShade).fillRect(x + 29, roof, 18, 105)
+      .fillRect(x - 32, roof - 13, 2, 13)
+      .fillRect(x + 29, roof - 13, 2, 13);
+    art.fillStyle(p.buildingGlass).fillRect(x - 29, roof + 45, 37, 43);
+
+    // Flat glass panels follow the front and back edges of the rooftop ring.
+    const panels = p.museumRing;
+    for (let i = 0; i < panels.length; i++) {
+      const start = i * Math.PI * 2 / panels.length;
+      const end = (i + 1) * Math.PI * 2 / panels.length;
+      const left = x + Math.cos(start) * 48;
+      const right = x + Math.cos(end) * 48;
+      const leftY = roof - 18 - Math.sin(start) * 5;
+      const rightY = roof - 18 - Math.sin(end) * 5;
+      art.fillStyle(panels[i]).fillPoints([
+        { x: left, y: leftY }, { x: right, y: rightY },
+        { x: right, y: rightY + 9 }, { x: left, y: leftY + 9 },
+      ], true);
+    }
+  }
+
   drawBackdrop(width, height) {
     // A scroll-factor-zero object still receives the main camera's zoom.
     const camera = this.cameras.main;
     this.backdrop.clear().setPosition(
       (camera.width - width) / 2, (camera.height - height) / 2,
     );
-    this.backdrop.fillStyle(this.palette.cloud, 0.9);
-    const cloudShift = ((this.lookX * 0.08) % 310 + 310) % 310;
-    for (let x = -cloudShift; x < width + 60; x += 310) {
-      this.backdrop.fillEllipse(x + 95, height * 0.22, 107, 24)
-        .fillEllipse(x + 106, height * 0.22 - 11, 51, 30);
+    this.backdrop.fillStyle(this.palette.cloud);
+    const cloudShift = ((this.lookX * 0.08) % 540 + 540) % 540;
+    for (let x = -cloudShift; x < width; x += 540) {
+      this.backdrop.fillRoundedRect(x + 53, height * 0.235, 78, 4, 2)
+        .fillRoundedRect(x + 75, height * 0.235 - 8, 92, 4, 2);
     }
-    this.drawHills(width, height, this.palette.farHills, 0.43, 0.16, 105);
-    this.drawHills(width, height, this.palette.nearHills, 0.54, 0.32, 74);
+    this.drawHills(width, height, this.palette.farHills, 0.39, 0.13, 118, 23);
+    this.drawHills(width, height, this.palette.midHills, 0.47, 0.26, 89, 29);
+    this.drawHills(width, height, this.palette.nearHills, 0.55, 0.42, 69, 34);
   }
 
-  drawHills(width, height, color, baseline, parallax, wavelength) {
+  drawHills(width, height, color, baseline, parallax, wavelength, amplitude) {
     const points = [{ x: -24, y: height + 5 }];
     for (let x = -24; x < width + 25; x += 12) {
       const phase = (x + this.lookX * parallax) / wavelength;
-      const y = height * baseline + Math.sin(phase) * 35 + Math.sin(phase * 0.56 + 2) * 19;
+      const y = height * baseline + Math.sin(phase) * amplitude + Math.sin(phase * 0.56 + 2) * 19;
       points.push({ x, y });
     }
     points.push({ x: width + 24, y: height + 5 });
@@ -274,15 +426,31 @@ export default class BusClimbScene extends Phaser.Scene {
   drawBus() {
     const p = this.palette;
     const art = this.add.graphics();
-    art.fillStyle(p.tyre).fillRoundedRect(-56, -20, 112, 41, 7);
-    art.fillStyle(p.body).fillRoundedRect(-54, -19, 108, 36, 6);
-    art.fillStyle(p.skirt).fillRoundedRect(-54, 11, 108, 8, 3);
-    art.fillStyle(p.window).fillRoundedRect(-49, -13, 98, 16, 4);
-    art.fillStyle(p.reflection).fillRoundedRect(-47, -12, 94, 4, 2);
-    art.fillStyle(p.body);
-    for (const x of [-27, -5, 17, 36]) art.fillRect(x, -14, 3, 18);
-    art.fillStyle(p.headlight).fillRoundedRect(48, 6, 6, 5, 2);
-    art.fillStyle(p.tailLight).fillRoundedRect(-54, 6, 5, 5, 2);
+    art.fillStyle(p.outline).fillPoints([
+      { x: -51, y: -20 }, { x: 45, y: -20 }, { x: 52, y: -17 },
+      { x: 56, y: -8 }, { x: 56, y: 17 }, { x: 52, y: 21 },
+      { x: -53, y: 21 }, { x: -56, y: 17 }, { x: -56, y: -15 },
+    ], true);
+    art.fillStyle(p.body).fillPoints([
+      { x: -51, y: -18.5 }, { x: 45, y: -18.5 }, { x: 51, y: -15.5 },
+      { x: 54.5, y: -8 }, { x: 54.5, y: 16.5 }, { x: 51.5, y: 19.5 },
+      { x: -52.5, y: 19.5 }, { x: -54.5, y: 16.5 }, { x: -54.5, y: -14.5 },
+    ], true);
+    art.fillStyle(p.skirt).fillRect(-52, 13, 104, 5);
+    art.fillStyle(p.window)
+      .fillRect(-50, -12, 14, 14)
+      .fillRect(-33, -12, 20, 14)
+      .fillRect(-10, -12, 21, 14)
+      .fillRect(14, -12, 9, 14)
+      .fillRect(25, -12, 9, 14)
+      .fillPoints([
+        { x: 37, y: -12 }, { x: 50, y: -12 }, { x: 53.5, y: -5 },
+        { x: 53.5, y: 2 }, { x: 37, y: 2 },
+      ], true);
+    art.lineStyle(0.8, p.door, 0.8).strokeRect(13, -13, 22, 28)
+      .lineBetween(24, 2, 24, 15);
+    art.fillStyle(p.headlight).fillRect(49, 8, 5.5, 3);
+    art.fillStyle(p.tailLight).fillRect(-54.5, 7, 3, 5);
     return art;
   }
 
@@ -290,11 +458,12 @@ export default class BusClimbScene extends Phaser.Scene {
     const p = this.palette;
     const art = this.add.graphics();
     art.fillStyle(p.tyre).fillCircle(0, 0, WHEEL_RADIUS);
-    art.fillStyle(p.reflection).fillCircle(0, 0, 8);
-    art.fillStyle(p.hub).fillCircle(0, 0, 5);
-    for (let i = 0; i < 5; i++) {
-      const angle = i * Math.PI * 2 / 5;
-      art.fillStyle(p.tyre).fillCircle(Math.cos(angle) * 5, Math.sin(angle) * 5, 1.2);
+    art.fillStyle(p.rim).fillCircle(0, 0, 7.5);
+    art.fillStyle(p.hub).fillCircle(0, 0, 5.5);
+    art.fillStyle(p.tyre).fillCircle(0, 0, 1.75);
+    for (let i = 0; i < 4; i++) {
+      const angle = i * Math.PI / 2;
+      art.fillCircle(Math.cos(angle) * 4.2, Math.sin(angle) * 4.2, 0.85);
     }
     return art;
   }

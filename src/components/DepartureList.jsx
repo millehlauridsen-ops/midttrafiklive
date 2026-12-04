@@ -26,7 +26,6 @@ export default function DepartureList({ departures, loading, error, onSelectTrip
       </span>
       <span className={styles.departureDetails}>
         mod {departure.destination}
-        <small>Planlagt afgang</small>
       </span>
       <time className={styles.departureTime} dateTime={departure.departure_at}>
         {new Intl.DateTimeFormat("da-DK", {

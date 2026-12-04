@@ -68,6 +68,55 @@
   background: #B8BEC0;
 }
 
+/* Karrosseriet i begge SVG'er er 150 × 70 ved (25, 71) i et viewBox på 250 × 160. */
+:global([data-theme="pokemon"]) .busMarker:not(.lightRail) .busArt::before {
+  top: -15.72px;
+  left: 1px;
+  width: 80px;
+  height: 51.2px;
+  border-radius: 0;
+  background: url("../assets/bus-pikachu.svg") center / 100% 100% no-repeat;
+  transform-origin: 0 22.72px;
+  transform: scaleY(calc(29 / 22.4));
+}
+
+:global([data-theme="pokemon"]) .busMarker.blue:not(.lightRail) .busArt::before {
+  background-image: url("../assets/bus-squirtle.svg");
+}
+
+/* Karrosseriet er 141 × 85 ved (10, 17) i et viewBox på 170 × 115.
+   Skalér SVG'en ensartet, så karrosseriet er ca. 48 × 29 px som i Default. */
+:global([data-theme="habbo"]) .busMarker:not(.lightRail) .busArt::before {
+  top: 1.21px;
+  left: 5.60px;
+  width: 57.87px;
+  height: 39.15px;
+  border-radius: 0;
+  background: url("../assets/bus-habbo-gul.svg") center / contain no-repeat;
+}
+
+:global([data-theme="habbo"]) .busMarker.blue:not(.lightRail) .busArt::before {
+  background-image: url("../assets/bus-habbo-blaa.svg");
+}
+
+/* Centrér nummeret på det frie sidepanel ved siden af forruden. */
+:global([data-theme="habbo"]) .busMarker:not(.lightRail) .routeNumber {
+  top: 11.5px;
+  left: 13px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+:global([data-theme="habbo"]) .busMarker.facingRight:not(.lightRail) .routeNumber {
+  left: 5px;
+}
+
+:global([data-theme="pokemon"]) .busMarker:not(.lightRail) .busArt img,
+:global([data-theme="habbo"]) .busMarker:not(.lightRail) .busArt img {
+  display: none;
+}
+
 /* SVG'ens busfront vender mod venstre; linjenummeret spejles ikke. */
 .facingRight .busArt {
   transform: scaleX(-1);

@@ -45,7 +45,6 @@
   --effect__pixel-shadow: #9ab0a9;
   --effect__pixel-yellow: #f7c842;
   --effect__pixel-orange: #ef8b2c;
-  --effect__pixel-text-shadow: #bcd9d4;
   --effect__highlight: rgb(255 255 255 / 45%);
   --effect__pixel-highlight: #fff09a;
   --effect__pixel-lowlight: #d79b28;
@@ -55,4 +54,12 @@
 /* Skrifttypen gælder kun Habbo, så Default forbliver i Arial. */
 html[data-theme="habbo"] body {
   font-family: "Pixelify Sans", "Trebuchet MS", Arial, sans-serif;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+html[data-theme="habbo"] :is(button, input, select, textarea) {
+  font-family: inherit;
+  letter-spacing: inherit;
 }

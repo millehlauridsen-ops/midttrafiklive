@@ -590,6 +590,7 @@ export default function GoogleMap({ userLocation, onGroupsChange }) {
         departure_at: bus.departure_at,
         route_short_name: bus.route_short_name,
         destination: bus.destination,
+        scrollToNextStop: true,
       });
       setShareOpen(false);
     } catch (error) {

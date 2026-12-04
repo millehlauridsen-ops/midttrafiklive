@@ -18,7 +18,6 @@ export default function BottomNavigation({ onOpenMenu, selectedTheme }) {
         className={({ isActive }) => (isActive ? styles.active : "")}
       >
         <Icon name="map" size={25} />
-        <span>Kort</span>
       </NavLink>
 
       <NavLink
@@ -27,7 +26,6 @@ export default function BottomNavigation({ onOpenMenu, selectedTheme }) {
         className={({ isActive }) => (isActive ? styles.active : "")}
       >
         <Icon name="search" size={25} />
-        <span>Søg</span>
       </NavLink>
 
       <NavLink
@@ -36,7 +34,6 @@ export default function BottomNavigation({ onOpenMenu, selectedTheme }) {
         className={({ isActive }) => (isActive ? styles.active : "")}
       >
         <Icon name="star" size={25} />
-        <span>Favoritter</span>
       </NavLink>
 
       <button
@@ -47,7 +44,6 @@ export default function BottomNavigation({ onOpenMenu, selectedTheme }) {
         aria-haspopup="dialog"
       >
         <Icon name="menu" size={25} />
-        <span>Menu</span>
       </button>
 
       {isPokemon && (

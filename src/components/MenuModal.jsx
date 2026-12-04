@@ -125,11 +125,6 @@ function MenuModal({
               Tilbage til menu
             </button>
 
-            <p className={styles.appearanceIntro}>
-              Vælg den stemning, der passer dig. Funktionerne forbliver de
-              samme.
-            </p>
-
             <div
               className={styles.appearanceOptions}
               role="radiogroup"
@@ -156,7 +151,6 @@ function MenuModal({
 
                   <span className={styles.appearanceCopy}>
                     <strong>{theme.label}</strong>
-                    <small>{theme.detail}</small>
                   </span>
 
                   <span className={styles.themeIndicator} aria-hidden="true" />
@@ -164,11 +158,6 @@ function MenuModal({
               ))}
             </div>
 
-            {selectedTheme !== "default" && (
-              <p className={styles.darkModeNote}>
-                Dark mode er kun tilgængelig i Default-temaet.
-              </p>
-            )}
           </div>
         ) : (
           <div className={styles.menuContent}>
@@ -182,13 +171,6 @@ function MenuModal({
               </span>
               <span className={styles.menuCopy}>
                 <strong>Tilpas udseende</strong>
-                <small>
-                  {
-                    appearanceThemes.find((theme) => theme.id === selectedTheme)
-                      ?.label
-                  }{" "}
-                  er valgt
-                </small>
               </span>
               <span aria-hidden="true">›</span>
             </button>
@@ -208,13 +190,6 @@ function MenuModal({
 
               <span className={styles.menuCopy}>
                 <strong>Mørk tilstand</strong>
-                <small>
-                  {selectedTheme !== "default"
-                    ? "Kun tilgængelig i Default"
-                    : darkMode
-                      ? "Slået til"
-                      : "Slået fra"}
-                </small>
               </span>
 
               <span className={styles.themeSwitch} aria-hidden="true">

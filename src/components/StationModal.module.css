@@ -245,7 +245,8 @@
 }
 
 :global(html[data-theme="habbo"]) .stopDetails h2 {
-  text-shadow: 3px 3px 0 var(--effect__pixel-text-shadow);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 :global(html[data-theme="habbo"]) .modalHandle span {
